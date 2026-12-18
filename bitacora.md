@@ -252,3 +252,21 @@ sin importar el tamaño del arreglo.
 | `ventaMayorInstrumentada` | $O(n)$ | Visita cada venta y realiza comparaciones. |
 | `totalPorCiudadInstrumentado` | $O(n)$ | Agrupa las ventas en un recorrido. |
 | `primeraVenta` | $O(1)$ | Accede directamente a la primera posición. |
+
+### Análisis de Rendimiento: Comparación de Pares
+
+| Ventas (`n`) | Tiempo medido | Comparaciones $C(n)=\frac{n(n-1)}{2}$ |
+| :---: | :---: | :---: |
+| 1,000 | 4.601 ms | 499,500 |
+| 2,000 | 12.829 ms | 1,999,000 |
+| 4,000 | 56.755 ms | 7,998,000 |
+| 8,000 | 244.895 ms | 31,996,000 |
+| 16,000 | 861.38 ms | 127,992,000 |
+
+- **Complejidad:** **$O(n^2)$** por el recorrido de pares (y hasta **$O(n^3)$** en el peor caso por el uso de `includes()`).
+- **Proyección cuadrática** (base $T(16000) = 861.38\text{ ms}$):
+  - **100,000 ventas:** ~33.65 s
+  - **1,000,000 ventas:** ~56.08 min
+  *(Estimaciones teóricas; `includes()` puede aumentar el tiempo real).*
+
+**Conclusión:** Al aumentar el historial, el sistema repite cada vez más comparaciones entre clientes, por lo cual el reporte no escala adecuadamente.
