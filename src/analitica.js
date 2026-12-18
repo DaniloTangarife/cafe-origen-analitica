@@ -273,3 +273,34 @@ function clientesRecurrentes(ventas) {
 }
 
 module.exports.clientesRecurrentes = clientesRecurrentes;
+
+function totalCiudadCadena(ventas, ciudad) {
+  const buscada = normalizarCiudad(ciudad);
+
+  return ventas
+    .map(venta => ({
+      ...venta,
+      ciudad: normalizarCiudad(venta.ciudad)
+    }))
+    .filter(venta => venta.ciudad === buscada)
+    .map(venta => valorVenta(venta))
+    .reduce((total, valor) => total + valor, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+  const buscada = normalizarCiudad(ciudad);
+  let total = 0;
+
+  for (const venta of ventas) {
+    if (normalizarCiudad(venta.ciudad) === buscada) {
+      total += valorVenta(venta);
+    }
+  }
+
+  return total;
+}
+
+Object.assign(module.exports, {
+  totalCiudadCadena,
+  totalCiudadUnaPasada
+});

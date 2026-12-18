@@ -270,3 +270,14 @@ sin importar el tamaño del arreglo.
   *(Estimaciones teóricas; `includes()` puede aumentar el tiempo real).*
 
 **Conclusión:** Al aumentar el historial, el sistema repite cada vez más comparaciones entre clientes, por lo cual el reporte no escala adecuadamente.
+
+### Comparación: Cadena de Métodos vs. Recorrido Único
+
+| Aspecto | Cadena de métodos | Recorrido único (`totalCiudadUnaPasada`) |
+| :--- | :---: | :---: |
+| **Tiempo / Espacio** | $O(n)$ / $O(n)$ | $O(n)$ / $O(1)$ |
+| **Recorrido / Memoria** | Hasta $4n$ visitas; 3 arreglos intermedios | $1n$ visita; sin arreglos intermedios |
+| **Tiempo medido** | 4.342 ms | 3.2 ms |
+
+- **Resultado (`node src/medir-memoria.js`):** `499885000` (prueba superada).
+- **Decisión:** Usar `totalCiudadUnaPasada` en producción y conservar ambas versiones para el análisis comparativo.
