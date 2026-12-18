@@ -221,3 +221,34 @@ Resultado a mano: **registro id 10 (168000)**. Resultado del programa: **id 10**
 - `node src/reporte.js` muestra las cuatro secciones y el resumen de dos días sin errores, sin `NaN`, sin `undefined` y con 4 ciudades sin duplicados.
 - `node src/verificar.js` muestra todos los pares en OK.
 - `node src/depurar.js` reproduce los dos errores en la versión preliminar y confirma que no aparecen en la v0.1.
+
+# MiniReto 5: Conteo de operaciones
+
+## Predicción
+
+Si la cantidad de ventas se multiplica por 10, las
+operaciones de los algoritmos lineales crecerán
+aproximadamente 10 veces.
+
+La función primeraVenta mantendrá una sola operación
+sin importar el tamaño del arreglo.
+
+### Análisis de Complejidad Temporal
+
+#### Resultados de ejecución (operaciones instrumentadas)
+
+| Index | `n` | `totalVendido` | `ventaMayor` | `totalPorCiudad` | `primeraVenta` |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 0 | 100 | 100 | 199 | 100 | 1 |
+| 1 | 1,000 | 1,000 | 1,999 | 1,000 | 1 |
+| 2 | 10,000 | 10,000 | 19,999 | 10,000 | 1 |
+| 3 | 100,000 | 100,000 | 199,999 | 100,000 | 1 |
+
+#### Clasificación de complejidad
+
+| Función | Complejidad temporal | Justificación |
+| :--- | :---: | :--- |
+| `totalVendidoInstrumentado` | $O(n)$ | Recorre todas las ventas. |
+| `ventaMayorInstrumentada` | $O(n)$ | Visita cada venta y realiza comparaciones. |
+| `totalPorCiudadInstrumentado` | $O(n)$ | Agrupa las ventas en un recorrido. |
+| `primeraVenta` | $O(1)$ | Accede directamente a la primera posición. |
