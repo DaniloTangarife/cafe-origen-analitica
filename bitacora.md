@@ -302,3 +302,41 @@ sin importar el tamaño del arreglo.
 4. **Diseñar la optimización:** Sustituir búsquedas repetidas por estructuras hash (`Set` y `Map`) para tiempo esperado $O(n)$ y espacio $O(u)$.
 5. **Implementar:** Codificar las variantes optimizadas manteniendo la misma salida.
 6. **Probar:** Ejecutar `node src/medir-optimizacion.js`, verificar paridad de resultados y confirmar tiempos bajo 1 s.
+
+### Análisis de Combos y Producto Estrella por Ciudad
+
+#### Traza de búsqueda para `$87.000`
+
+| Precio actual | Complemento buscado | ¿Encontrado? |
+| :---: | :---: | :---: |
+| $26.000 | $61.000 | No |
+| $42.000 | $45.000 | No |
+| $45.000 | $42.000 | Sí |
+
+#### Reglas y complejidad
+
+- **Desempate:** En caso de empate para el producto estrella de una ciudad, se conserva el producto que apareció primero en las ventas.
+- **Criterio de conteo:** Se cuentan apariciones de registros, no unidades vendidas.
+- **Complejidad:**
+  - Combos por fuerza bruta: $O(p^2)$.
+  - Combos optimizada: $O(p)$.
+  - Frecuencias de clientes y productos por ciudad: $O(n)$ en promedio.
+
+#### Resultados de ejecución (`node src/probar-combos.js`)
+
+| Consulta | Resultado |
+| :---: | :--- |
+| `87000` | `['Origen Huila 500 g', 'Origen Sierra 500 g']` |
+| `61000` | `['Origen Nariño 250 g', 'Taza de cerámica']` |
+| `1000` | `null` |
+
+**Producto estrella por ciudad:**
+
+| Ciudad | Producto |
+| :--- | :--- |
+| Medellín | Origen Huila 500 g |
+| Bogotá | Origen Nariño 250 g |
+| Cali | Prensa francesa |
+| Pereira | Origen Huila 500 g |
+
+> **Estado:** Pruebas superadas.

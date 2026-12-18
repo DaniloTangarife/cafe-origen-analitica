@@ -350,3 +350,91 @@ Object.assign(module.exports, {
   comprasPorCliente,
   clientesRecurrentesMap
 });
+
+function comboRegaloBruto(catalogo, valor) {
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      if (catalogo[i].precio + catalogo[j].precio === valor) {
+        return [catalogo[i].producto, catalogo[j].producto];
+      }
+    }
+  }
+
+  return null;
+}
+
+function comboRegalo(catalogo, valor) {
+  const vistos = new Map();
+
+  for (const item of catalogo) {
+    const complemento = valor - item.precio;
+
+    if (vistos.has(complemento)) {
+      return [
+        vistos.get(complemento),
+        item.producto
+      ];
+    }
+
+    vistos.set(item.precio, item.producto);
+  }
+
+  return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+  const ciudades = new Map();
+
+  for (const venta of ventas) {
+    const ciudad = normalizarCiudad(venta.ciudad);
+    const producto = venta.producto.trim();
+
+    if (!ciudades.has(ciudad)) {
+      ciudades.set(ciudad, new Map());
+    }
+
+    const productos = ciudades.get(ciudad);
+
+    productos.set(
+      producto,
+      (productos.get(producto) || 0) + 1
+    );
+  }
+
+  const resultado = {};
+
+  for (const [ciudad, productos] of ciudades) {
+    let estrella = null;
+    let mayor = 0;
+
+    for (const [producto, frecuencia] of productos) {
+      if (frecuencia > mayor) {
+        estrella = producto;
+        mayor = frecuencia;
+      }
+    }
+
+    resultado[ciudad] = estrella;
+  }
+
+  return resultado;
+}
+
+function primerClienteUnico(ventas) {
+  const compras = comprasPorCliente(ventas);
+
+  for (const venta of ventas) {
+    if (compras.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+
+  return null;
+}
+
+Object.assign(module.exports, {
+  comboRegaloBruto,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
+});
