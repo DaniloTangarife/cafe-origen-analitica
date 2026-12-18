@@ -18,7 +18,7 @@ Cada registro representa **una línea de venta**: un cliente compra cierta canti
 
 1. **Ciudad con mayúsculas inconsistentes (id 5):** aparece como `medellín` en minúscula, mientras los demás registros usan `Medellín`. Si se agrupa por ciudad sin corregir, se contaría como una ciudad distinta.
    **Decisión:** normalizar el texto de la ciudad (por ejemplo, la primera letra en mayúscula y el resto en minúscula) antes de agrupar. No se modifica el dato original en `datos.js`.
-   id 5 además trae un espacio al final; se resuelve con trim().
+   id 5 además trae un espacio al final; se resuelve con `trim()`.
 
 2. **Cantidad igual a 0 (id 8):** una venta con cantidad 0 no representa una venta real (no se vendió nada). Podría ser un pedido cancelado o un error de digitación.
    **Decisión:** excluir los registros con `cantidad <= 0` de los cálculos de ingresos y de unidades vendidas, y dejar registrada esta exclusión en los reportes.
@@ -222,16 +222,15 @@ Resultado a mano: **registro id 10 (168000)**. Resultado del programa: **id 10**
 - `node src/verificar.js` muestra todos los pares en OK.
 - `node src/depurar.js` reproduce los dos errores en la versión preliminar y confirma que no aparecen en la v0.1.
 
+---
+
 # MiniReto 5: Conteo de operaciones
 
 ## Predicción
 
-Si la cantidad de ventas se multiplica por 10, las
-operaciones de los algoritmos lineales crecerán
-aproximadamente 10 veces.
+Si la cantidad de ventas se multiplica por 10, las operaciones de los algoritmos lineales crecerán aproximadamente 10 veces.
 
-La función primeraVenta mantendrá una sola operación
-sin importar el tamaño del arreglo.
+La función `primeraVenta` mantendrá una sola operación sin importar el tamaño del arreglo.
 
 ### Análisis de Complejidad Temporal
 
@@ -377,3 +376,91 @@ sin importar el tamaño del arreglo.
   - `40000` → `null`.
 
 > **Estado:** Todas las pruebas superadas.
+
+---
+
+# 🏁 Cierre de la bitácora
+
+## 1. Resumen de los 12 miniretos
+
+| # | Minireto | Estrategia utilizada | Prueba / medición real | Resultado clave |
+|:-:|---|---|---|---|
+| 1 | Exploración y casos borde | Revisión manual de los datos y diccionario de datos | `node src/explorar.js` | 5 casos borde documentados (ids 1, 4, 5 y 8, clientes repetidos, fecha como texto). |
+| 2 | Indicadores con ciclos | Recorrido con acumulador (`for`), pseudocódigo previo y trazas a mano | `node src/probar.js` (completo, un elemento, vacío) | `totalVendido` = 985000; `ventaMayor` = id 10 (168000); ticket ≈ 89545,45. |
+| 3 | Métodos de arreglo y agrupaciones | `filter`, `map`, `reduce`, diccionarios y `sort` sobre copia | `node src/verificar.js` (ciclo vs. método) | Todos los pares OK; 4 ciudades suman 985000; 21 unidades. |
+| 4 | Reporte v0.1 y depuración | Hipótesis → prueba → causa → corrección | `node src/depurar.js`, `node src/reporte.js` | Dos errores corregidos (Bogotá duplicada y `NaN`); sin `undefined`. |
+| 5 | Conteo de operaciones | Instrumentar funciones con contadores | Operaciones para n = 100 a 100.000 | Lineales: n y 2n−1; `primeraVenta`: 1 operación (O(1)). |
+| 6 | Comparación de pares | Fuerza bruta con dos ciclos anidados, medición y proyección | Tiempos con n = 1.000 a 16.000 | O(n²); 861,38 ms con 16.000; ~33,65 s proyectados a 100.000. |
+| 7 | Cadena de métodos vs. recorrido único | Una sola pasada sin arreglos intermedios | `node src/medir-memoria.js` | 4,342 ms vs. 3,2 ms; espacio O(n) → O(1); resultado `499885000`. |
+| 8 | Optimización con `Set` y `Map` | Estructuras hash: búsqueda esperada O(1) | `node src/medir-optimizacion.js` | 363,914 ms → 0,838 ms con 10.000; 14,824 ms (`Set`) con 100.000. |
+| 9 | Combos por presupuesto | Complemento con `Map` (`presupuesto − precio`) | `node src/probar-combos.js` | De O(p²) a O(p); 87000 → Huila 500 g + Sierra 500 g. |
+| 10 | Producto estrella por ciudad | Frecuencias con diccionario; desempate por primera aparición | `node src/probar-combos.js` | Medellín, Bogotá, Cali y Pereira resueltas; O(n) promedio. |
+| 11 | Ventana deslizante | Restar el día que sale y sumar el que entra | `node src/probar-estrategias.js` | 1,401 ms (fuerza bruta) vs. 0,434 ms (ventana) en el lote 2. |
+| 12 | Dos punteros e integración v1.0 | Arreglo ordenado con `izq`/`der`; unión de todas las optimizaciones | `node src/probar-estrategias.js`; `time node src/reporte.js 100000` | Presupuesto 140000 → Sierra 500 g + Prensa francesa; 40000 → `null`. |
+
+> **Nota:** la numeración de los miniretos 6 a 12 la agrupé según el orden de las secciones de la bitácora. Ajusta los números si tu curso los numera distinto.
+
+## 2. Estrategias utilizadas
+
+| Estrategia | Dónde se aplicó | Complejidad (tiempo / espacio) | Por qué se eligió |
+|---|---|---|---|
+| Acumulador con ciclo | `totalVendido`, `unidadesVendidas`, `ventaMayor` | O(n) / O(1) | Es la forma más simple y fácil de trazar a mano. |
+| Métodos de arreglo (`map`, `filter`, `reduce`) | Versiones `...M` | O(n) / O(n) | Código declarativo y legible; se valida contra el ciclo. |
+| Diccionario (objeto) como agrupación | `totalPorCiudad`, `unidadesPorProducto` | O(n) / O(g) | Una pasada, con clave normalizada. |
+| Ordenar sobre copia | `topProductosPorValor` | O(p log p) | Evita mutar `ventas`. |
+| Recorrido único | `totalCiudadUnaPasada` | O(n) / O(1) | Evita arreglos intermedios. |
+| Fuerza bruta con pares | `clientesRecurrentes` v0.2 | O(n²) | Punto de partida; se midió su límite. |
+| `Set` / `Map` | `clientesRecurrentes` v1.0 | O(n) esperado / O(u) | Reemplaza búsquedas repetidas por búsquedas hash. |
+| Complemento con `Map` | Combos por presupuesto | O(p) | Evita comparar todos los pares. |
+| Ventana deslizante | Mejor semana de septiembre | O(n) / O(1) | Reutiliza la suma en lugar de recalcularla. |
+| Dos punteros | Mejor combinación en el presupuesto | O(p) ordenado; O(p log p) con ordenamiento | Recorre el arreglo ordenado desde ambos extremos. |
+
+## 3. Evolución de versiones con mediciones reales
+
+| Versión | Qué incluye | Evidencia |
+|---|---|---|
+| **v0.1** | Reporte base con funciones descriptivas, sin recurrencia | Sin `NaN` ni duplicados; `verificar.js` en OK. |
+| **v0.2** | Clientes recurrentes con comparaciones cuadráticas | 861,38 ms con 16.000 ventas; ~33,65 s proyectados a 100.000. |
+| **v1.0** | `Set`/`Map`, combos y frecuencias lineales, ventana deslizante y dos punteros | Recurrencia con 100.000 ventas: 14,824 ms (`Set`) y 18,6 ms (`Map`). |
+
+Comparativa de clientes recurrentes (mediciones reales):
+
+| Ventas (`n`) | Original | `Set` | `Map` |
+|:-:|:-:|:-:|:-:|
+| 1.000 | 2,501 ms | 0,096 ms | 0,061 ms |
+| 10.000 | 363,914 ms | 0,838 ms | 0,82 ms |
+| 100.000 | — | 14,824 ms | 18,6 ms |
+
+## 4. Trazas clave
+
+- **`totalVendido` (MiniReto 2):** el acumulador pasa de 0 a 985000 en 12 iteraciones; la venta id 8 suma 0.
+- **`ventaMayor` (MiniReto 2):** el máximo cambia en los ids 1, 3, 5 y 10, y termina en id 10 (168000).
+- **Búsqueda de combo `$87.000` (MiniReto 5):** 26.000 → falta 61.000 (no); 42.000 → falta 45.000 (no); 45.000 → falta 42.000 (sí).
+- **Ventana deslizante:** primeras ventanas de 7 días: 3.230, 3.210 y 3.090 (miles de COP).
+- **Dos punteros:** si la suma excede el presupuesto, `der--`; si es menor, `izq++`.
+
+## 5. Pruebas ejecutadas
+
+| Comando | Qué valida | Estado |
+|---|---|---|
+| `node src/explorar.js` | Estructura de los datos | ✔ |
+| `node src/probar.js` | Indicadores con arreglo completo, de un elemento y vacío | ✔ |
+| `node src/verificar.js` | Cada versión con ciclo contra su versión con métodos | ✔ |
+| `node src/depurar.js` | Reproduce y confirma la corrección de los 2 errores | ✔ |
+| `node src/medir-memoria.js` | Cadena de métodos vs. una pasada (`499885000`) | ✔ |
+| `node src/medir-informe.js` | Tiempos por función con n = 10.000 | ✔ |
+| `node src/medir-optimizacion.js` | Original vs. `Set` vs. `Map` (resultados coinciden) | ✔ |
+| `node src/probar-combos.js` | Combos y producto estrella por ciudad | ✔ |
+| `node src/probar-estrategias.js` | Ventana deslizante y dos punteros | ✔ |
+| `time node src/reporte.js 100000` | Reporte completo en menos de 5 s | ⏳ Pega aquí tu tiempo real |
+
+**Tiempo real del reporte completo con 100.000 ventas:** `______ s` (criterio: < 5 s)
+
+## 6. Lecciones aprendidas
+
+1. Normalizar los datos (`trim()`, mayúsculas) antes de agrupar evita errores silenciosos como la ciudad duplicada.
+2. Dividir siempre protegiendo el caso vacío evita `NaN`.
+3. Medir antes de optimizar: el cuello de botella real (comparar pares) pasó de 363,914 ms a 0,838 ms con 10.000 ventas al usar `Set`.
+4. Una estructura hash cambia el costo de buscar de O(n) a O(1) esperado, y por eso el algoritmo pasa de O(n²) a O(n).
+5. Ordenar o transformar sobre una copia preserva los datos originales.
+6. Una prueba que contrasta dos versiones (ciclo vs. método, original vs. optimizada) es más fiable que confiar en una sola.

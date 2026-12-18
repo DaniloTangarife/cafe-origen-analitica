@@ -1,4 +1,21 @@
-const { ventas } = require("./datos");
+const { ventas: ventasOriginales } = require("./datos");
+const { generarVentas } = require("./generador");
+const { catalogo } = require("./catalogo");
+const { ventasDiarias } = require("./ventas-diarias");
+
+const argumento = process.argv[2];
+
+if (
+  argumento !== undefined &&
+  (!Number.isSafeInteger(Number(argumento)) || Number(argumento) <= 0)
+) {
+  console.error("Ingresa una cantidad válida de ventas.");
+  process.exit(1);
+}
+
+const ventas = argumento === undefined
+  ? ventasOriginales
+  : generarVentas(Number(argumento));
 const {
   valorVenta,
   totalVendido,
@@ -9,6 +26,12 @@ const {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
+  clientesRecurrentesSet,
+  productoEstrellaPorCiudad,
+  comboRegalo,
+  primerClienteUnico,
+  mejorSemana,
+  parMasCercano,
 } = require("./analitica");
 
 const ANCHO = 54;
@@ -68,8 +91,8 @@ function resumenDia(fecha) {
 
 // ---------- Reporte ----------
 
-console.log("CAFÉ ORIGEN: REPORTE DE VENTAS v0.1");
-console.log("Muestra: 1 al 6 de septiembre de 2026");
+console.log("CAFÉ ORIGEN: REPORTE DE VENTAS v1.0");
+console.log("Cantidad de registros:", ventas.length);
 
 // 1. Resumen general
 titulo("1. Resumen general");
@@ -109,3 +132,52 @@ resumenDia("2026-09-05"); // día con ventas
 resumenDia("2026-09-07"); // día sin ventas
 
 console.log("\n" + "=".repeat(ANCHO));
+
+titulo("5. Clientes recurrentes");
+
+const recurrentes = clientesRecurrentesSet(ventas);
+
+fila("Cantidad de clientes recurrentes", recurrentes.length);
+
+console.log(
+  "Clientes (máximo 20 mostrados):",
+  recurrentes.slice(0, 20).join(", ") || "Ninguno"
+);
+
+titulo("6. Producto estrella por ciudad");
+
+for (const [ciudad, producto] of Object.entries(
+  productoEstrellaPorCiudad(ventas)
+)) {
+  console.log(`${ciudad}: ${producto}`);
+}
+
+titulo("7. Combo de regalo");
+
+const combo = comboRegalo(catalogo, 87000);
+
+console.log(
+  combo ? combo.join(" + ") : "No existe combinación"
+);
+
+titulo("8. Cliente para cupón");
+
+console.log(primerClienteUnico(ventas) || "Ninguno");
+
+titulo("9. Mejor semana de septiembre");
+
+const semana = mejorSemana(ventasDiarias, 7);
+
+fila("Día de inicio", semana.diaInicio);
+fila("Total vendido", pesos(semana.total * 1000));
+
+titulo("10. Mejor combinación por presupuesto");
+
+const presupuesto = parMasCercano(catalogo, 100000);
+
+if (presupuesto) {
+  console.log(presupuesto.productos.join(" + "));
+  fila("Total", pesos(presupuesto.total));
+} else {
+  console.log("No existe combinación");
+}
