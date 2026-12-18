@@ -281,3 +281,24 @@ sin importar el tamaño del arreglo.
 
 - **Resultado (`node src/medir-memoria.js`):** `499885000` (prueba superada).
 - **Decisión:** Usar `totalCiudadUnaPasada` en producción y conservar ambas versiones para el análisis comparativo.
+
+### Optimización con `Set` y `Map`
+
+- **Consistencia:** Las tres versiones coinciden (`node src/medir-optimizacion.js`).
+- **Complejidad esperada:** Ambas soluciones optimizadas tienen tiempo esperado $O(n)$ y espacio $O(u)$, donde `u` es el número de clientes diferentes.
+- **Criterio de Moodle (< 1,000 ms en 100,000 ventas):** **Cumplido** en el equipo. `Set` tardó **14.824 ms** y `Map` **18.6 ms**.
+
+| Ventas (`n`) | Original | `Set` | `Map` |
+| :---: | :---: | :---: | :---: |
+| 1,000 | 2.501 ms | 0.096 ms | 0.061 ms |
+| 10,000 | 363.914 ms | 0.838 ms | 0.82 ms |
+| 100,000 | — | 14.824 ms | 18.6 ms |
+
+#### Fases del método de resolución
+
+1. **Entender el problema:** Identificar el cuello de botella de recurrencia y el umbral de rendimiento exigido.
+2. **Elaborar ejemplos y casos borde:** Validar con lotes pequeños, repetidos y volúmenes de 1k, 10k y 100k ventas.
+3. **Plantear la fuerza bruta:** Comparaciones repetidas/anidadas con crecimiento cuadrático o peor.
+4. **Diseñar la optimización:** Sustituir búsquedas repetidas por estructuras hash (`Set` y `Map`) para tiempo esperado $O(n)$ y espacio $O(u)$.
+5. **Implementar:** Codificar las variantes optimizadas manteniendo la misma salida.
+6. **Probar:** Ejecutar `node src/medir-optimizacion.js`, verificar paridad de resultados y confirmar tiempos bajo 1 s.
