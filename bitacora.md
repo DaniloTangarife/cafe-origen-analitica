@@ -340,3 +340,40 @@ sin importar el tamaño del arreglo.
 | Pereira | Origen Huila 500 g |
 
 > **Estado:** Pruebas superadas.
+
+### Ventana Deslizante y Dos Punteros
+
+#### Primeras posiciones de la ventana
+
+| Ventana | Días | Total (miles de COP) |
+| :---: | :---: | :---: |
+| Primera | 1–7 | 3.230 |
+| Segunda | 2–8 | 3.210 |
+| Tercera | 3–9 | 3.090 |
+
+#### Complejidades
+
+| Algoritmo | Tiempo | Espacio auxiliar |
+| :--- | :---: | :---: |
+| Ventana por fuerza bruta | $O(n \times k)$ | $O(1)$ |
+| Ventana deslizante | $O(n)$ | $O(1)$ |
+| Dos punteros (datos ordenados) | $O(p)$ | $O(1)$ |
+| Dos punteros (incluyendo copia y ordenamiento) | $O(p \log p)$ | $O(p)$ |
+
+- **Observación:** Con tamaño fijo `k = 7`, ambas versiones de la ventana son asintóticamente lineales respecto a `n`, pero la ventana deslizante realiza menos operaciones.
+
+#### Desplazamiento de dos punteros
+
+- **Suma excede el presupuesto:** Se mueve el puntero derecho (`der--`) para reducir el total.
+- **Puede aumentar (suma menor al presupuesto):** Se mueve el puntero izquierdo (`izq++`) para probar un total mayor.
+
+#### Resultados de ejecución (`node src/probar-estrategias.js`)
+
+- **Lote 1:** Fuerza bruta `0.08 ms` vs. Ventana deslizante `0.041 ms` → `{ diaInicio: 24, total: 3670 }`.
+- **Lote 2:** Fuerza bruta `1.401 ms` vs. Ventana deslizante `0.434 ms` → `{ diaInicio: 29823, total: 6258 }`.
+- **Dos punteros:**
+  - `100000` → `Filtros de papel x100`, `Origen Huila 1 kg` (total `97000`).
+  - `140000` → `Origen Sierra 500 g`, `Prensa francesa` (total `140000`).
+  - `40000` → `null`.
+
+> **Estado:** Todas las pruebas superadas.
